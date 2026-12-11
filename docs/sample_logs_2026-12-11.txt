@@ -1,0 +1,22 @@
+$ docker ps
+NAMES       STATUS                    PORTS
+somrs-web   Up 3 minutes (healthy)    0.0.0.0:80->80/tcp, :::80->80/tcp
+somrs-db    Up 44 minutes (healthy)   3306/tcp, 33060/tcp
+
+$ docker logs somrs-web
+[Fri Dec 11 05:11:05.551098 2026] [mpm_prefork:notice] [pid 1:tid 1] AH00163: Apache/2.4.71 (Debian) configured -- resuming normal operations
+127.0.0.1 - - [11/Dec/2026:05:11:15 +0000] "GET /health.php HTTP/1.1" 200 168 "-" "-"
+127.0.0.1 - - [11/Dec/2026:05:11:25 +0000] "GET /health.php HTTP/1.1" 200 168 "-" "-"
+127.0.0.1 - - [11/Dec/2026:05:11:35 +0000] "GET /health.php HTTP/1.1" 200 168 "-" "-"
+127.0.0.1 - - [11/Dec/2026:05:11:45 +0000] "GET /health.php HTTP/1.1" 200 168 "-" "-"
+
+$ docker logs somrs-db
+2026-12-11T04:29:44.052754Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 1
+2026-12-11T04:29:44.276107Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-11T04:29:44.551407Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+2026-12-11T04:29:44.551639Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+
+$ docker stats --no-stream
+NAME        CPU %     MEM USAGE / LIMIT
+somrs-web   5.13%     40.68MiB / 1.865GiB
+somrs-db    0.72%     368.5MiB / 1.865GiB

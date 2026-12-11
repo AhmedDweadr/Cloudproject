@@ -1,0 +1,36 @@
+PASS | Home page | 200
+PASS | Health check (web to db) | ok
+PASS | Submit without photo returns an ID | yes
+PASS | Submit with PNG photo returns an ID | yes
+PASS | Empty title rejected | yes
+PASS | Unknown category rejected | yes
+PASS | Non-image named .png rejected | yes
+PASS | 5.5 MB photo rejected | yes
+PASS | 9 MB photo rejected | yes
+PASS | Rejected reports not saved | 6
+PASS | Script tag stored and shown escaped | yes,no
+PASS | SQL injection in report ID finds nothing | yes
+PASS | Staff page without login shows login form | yes
+PASS | Wrong staff password rejected | yes
+PASS | Status change without login ignored | yes
+PASS | Correct staff password opens dashboard | yes
+PASS | Status change visible to reporter | yes
+PASS | History records both states | 2
+PASS | Filter shows match, hides others | yes,no
+PASS | Photo without login | 403
+PASS | Pre-signed photo URL | 200
+PASS | Pre-signed URL lifetime (s) | 300
+PASS | Same photo unsigned | 403
+PASS | Port 3306 closed | closed
+PASS | Open inbound ports in SG | 22 80
+PASS | Port 22 not open to everyone | 0
+PASS | S3 versioning | Enabled
+PASS | S3 encryption | AES256
+PASS | S3 public access blocked (4 of 4) | 4
+PASS | S3 over plain HTTP denied | 403
+PASS | Private subnet has no internet route | 0
+PASS | MySQL data is on the EBS volume | /data
+PASS | No AWS keys in web container | 0
+PASS | Site healthy after down/up | ok
+PASS | Reports kept after down/up | 7
+RESULT: 35 passed, 0 failed (reports now: 7)

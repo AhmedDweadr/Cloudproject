@@ -1,0 +1,12 @@
+# EC2 override: docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+# Set WEB_PORT=80 in .env on the server. Never put AWS keys here: the EC2 IAM role is used.
+services:
+  db:
+    volumes:
+      - /data/mysql:/var/lib/mysql      # dedicated EBS volume mounted on /data
+  web:
+    environment:
+      AWS_ACCESS_KEY_ID: ""
+      AWS_SECRET_ACCESS_KEY: ""
+      S3_ENDPOINT: ""
+      S3_PUBLIC_ENDPOINT: ""
