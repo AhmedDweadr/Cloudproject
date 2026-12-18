@@ -31,10 +31,20 @@ if [ "$OLD" != "$ME" ]; then
   echo "SSH rule updated for your current IP"
 fi
 
-echo "Waiting for the site (containers start by themselves)..."
+# Point the domain at the new IP (needs scripts/duckdns.env). HTTPS works only through the domain.
+if [ -f scripts/duckdns.env ]; then
+  DOMAIN=$(scripts/dns_update.sh "$IP")
+  echo "DNS: $DOMAIN -> $IP"
+  URL=https://$DOMAIN
+else
+  echo "WARNING: scripts/duckdns.env missing, so no HTTPS. Plain http://$IP works only while port 80 is open (before enable_https.sh)."
+  URL=http://$IP
+fi
+
+echo "Waiting for the site (containers start by themselves; DNS can take a minute)..."
 for _ in $(seq 1 60); do
-  [ "$(curl -s -m 4 "http://$IP/health.php" || true)" = ok ] && { echo "READY: http://$IP"; exit 0; }
+  [ "$(curl -s -m 4 "$URL/health.php" || true)" = ok ] && { echo "READY: $URL   MCP: $URL/mcp"; exit 0; }
   sleep 5
 done
-echo "ERROR: instance is up at $IP but the site did not answer. Check: ssh -i ~/.ssh/labsuser.pem ec2-user@$IP 'docker ps -a'"
+echo "ERROR: instance is up at $IP but $URL did not answer. Check: ssh -i ~/.ssh/labsuser.pem ec2-user@$IP 'docker ps -a; docker logs --tail 20 somrs-caddy'"
 exit 1

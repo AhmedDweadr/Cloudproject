@@ -1,5 +1,7 @@
 # SOMRS: شرح المشروع وأسئلة المناقشة
 
+> **تحديث 18 ديسمبر 2026 (بعد البونص):** الملف ده بيوصف المشروع الأساسي وقت تسليمه. بعد بونص AI Agent و MCP اتغيّر: الموقع بقى على **HTTPS** على `https://somrs-aiu.duckdns.org` (Caddy وشهادة Let's Encrypt)، و**port 80 اتقفل** والمفتوح بقى **443 و22 بس**، والـ containers بقوا **5** (caddy وweb وdb وmcp وagent)، والاختبارات بقت **45 من 45**. الشرح الأحدث للعرض والمناقشة في `docs/SOMRS_Demo_Guide_AR.pdf`، وتفاصيل البونص في `README.md`.
+
 أوامر فتح اللاب وقفله في `LAB_COMMANDS.md`.
 
 ---
@@ -256,7 +258,7 @@ EBS ديسك متوصل بسيرفر واحد، مناسب للداتابيز. S
 
 | العيب | الحل في المستقبل |
 |---|---|
-| مفيش HTTPS | شهادة TLS وreverse proxy |
+| مفيش HTTPS (**اتحل بعد البونص**) | اتعمل: Caddy وشهادة TLS |
 | سيرفر واحد | Load balancer وأكتر من سيرفر |
 | الـ backup بالإيد | cron أو AWS Backup |
 | رقم البلاغ متسلسل وممكن يتخمّن | رقم عشوائي |
@@ -282,7 +284,7 @@ aws s3 ls s3://somrs-488304734345-reports/reports/
 **3. على السيرفر:**
 ```bash
 docker ps
-curl localhost/health.php
+curl -s --resolve somrs-aiu.duckdns.org:443:127.0.0.1 https://somrs-aiu.duckdns.org/health.php
 ```
 
 **4. لو طلب توقّع حاجة وترجّعها:**
@@ -290,7 +292,7 @@ curl localhost/health.php
 docker stop somrs-db
 docker ps -a
 docker start somrs-db
-curl localhost/health.php
+curl -s --resolve somrs-aiu.duckdns.org:443:127.0.0.1 https://somrs-aiu.duckdns.org/health.php
 ```
 الأول هيبان `Exited`، وبعد `start` استنى ثواني لحد ما يطلع `ok`.
 

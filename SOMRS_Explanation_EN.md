@@ -1,5 +1,7 @@
 # The SOMRS Project, Fully Explained
 
+> **Update, 18 December 2026 (after the bonus):** this file describes the core project as submitted. Since the AI Agent and MCP bonus, the site is served over **HTTPS** at `https://somrs-aiu.duckdns.org` (Caddy with a Let's Encrypt certificate), **port 80 is closed** so only **443 and 22** are open, there are **5 containers** (caddy, web, db, mcp, agent), and the acceptance test has **45 of 45** checks. The current demo guide is `docs/SOMRS_Demo_Guide_AR.pdf`, and the bonus is documented in `README.md`.
+
 This file is for the whole team. Read it once from start to end and you will understand the project well enough to explain it, even with no cloud background. It contains no code.
 
 **Contents**
@@ -798,7 +800,7 @@ The instructor may break something in front of you and say, "Fix it." Follow thi
 
 1. **Does the site open?** If not, continue.
 2. **Is the address right?** It may have changed.
-3. **Did we type http and not https?**
+3. **Is the address right?** After the bonus the site is only at `https://somrs-aiu.duckdns.org`; `http://IP` no longer opens.
 4. **Is the server running?** Check on the AWS website.
 5. **Are the containers running?** See which one is stopped and which is healthy.
 6. **Read the logs** of the one that stopped.
@@ -882,7 +884,7 @@ Say these before the instructor finds them. It shows that you understand:
 
 | Weakness | What does it mean? | With more time, what would we do? |
 |---|---|---|
-| No HTTPS | Traffic between the browser and the site is not encrypted, including the password | Get a security certificate |
+| No HTTPS (**fixed after the bonus**) | Traffic between the browser and the site was not encrypted, including the password | Done: Caddy with a Let's Encrypt certificate on a DuckDNS domain |
 | One server | If it fails, the whole site fails | Two servers with a load balancer |
 | The address changes | We must tell people the new address | A fixed address or a domain name |
 | Report numbers are sequential | Anyone can try numbers and read other people's reports (but not the photos) | Random numbers |
@@ -1111,10 +1113,10 @@ In a secret file on the server, not in the code and not in Git.
 They would find no server passwords and no keys.
 
 **Is the site 100% secure?**
-No, and nothing is. Our biggest gap is the lack of HTTPS, so we use test data only.
+No, and nothing is. At submission our biggest gap was the lack of HTTPS. The bonus closed it: the site now uses HTTPS with a real certificate and port 80 is closed. What remains: one server and one shared staff password.
 
-**Why did you not add HTTPS?**
-It needs a fixed domain name, and our address changes every time. The requirements list it as optional.
+**How did you add HTTPS?**
+At submission we had none, because it needs a fixed domain name and our address changes every session. For the bonus we added a free DuckDNS domain that `lab_start.sh` updates each session, and Caddy obtains and renews a Let's Encrypt certificate.
 
 **How did you stop SQL injection?**
 What users type is always sent to the database as data, never as commands. We tried the attack and it failed.
@@ -1151,6 +1153,6 @@ If you remember only ten things, remember these:
 7. **Only two doors are open:** the site for everyone, and control for one computer.
 8. **35 of 35 tests** passed.
 9. **Three backup methods**, and we restored from all of them.
-10. **Our two biggest weaknesses:** no HTTPS, and only one server.
+10. **Our two biggest weaknesses at submission:** no HTTPS (fixed by the bonus), and only one server (still true).
 
 Good luck, team.

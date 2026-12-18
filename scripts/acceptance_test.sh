@@ -3,7 +3,9 @@
 # Adds a few test reports and restarts the containers once.
 cd "$(dirname "$0")/.."; source scripts/aws_resources.env
 export AWS_DEFAULT_REGION=us-east-1
-K=${KEY_FILE:-$HOME/.ssh/labsuser.pem}; U=http://$PUBLIC_IP; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+K=${KEY_FILE:-$HOME/.ssh/labsuser.pem}
+[ -f scripts/duckdns.env ] || { echo "ERROR: scripts/duckdns.env missing: the site is served only over HTTPS on its domain"; exit 1; }
+source scripts/duckdns.env; D=$DUCKDNS_SUBDOMAIN.duckdns.org; U=https://$D; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 P=0; F=0
 ck(){ if [ "$2" = "$3" ]; then P=$((P+1)); echo "PASS | $1 | $3"; else F=$((F+1)); echo "FAIL | $1 | expected=$2 got=$3"; fi; }
 code(){ curl -s -m 20 -o /dev/null -w '%{http_code}' "$@"; }
@@ -47,20 +49,36 @@ ck "Correct staff password opens dashboard" yes "$(curl -s -b $T/c $U/staff.php 
 curl -s -b $T/c -o /dev/null -d report_id=$B --data-urlencode 'status=In Progress' $U/staff.php
 ck "Status change visible to reporter" yes "$(curl -s "$U/status.php?id=$B" | has 'sInProgress')"
 ck "History records both states" 2 "$(curl -s "$U/status.php?id=$B" | grep -oE '<li>' | wc -l)"
-D=$(curl -s -b $T/c "$U/staff.php?fs=In+Progress&fc=Plumbing")
-ck "Filter shows match, hides others" yes,no "$(echo "$D" | has 'Leaking pipe'),$(echo "$D" | has 'Air conditioner')"
+DASH=$(curl -s -b $T/c "$U/staff.php?fs=In+Progress&fc=Plumbing")
+ck "Filter shows match, hides others" yes,no "$(echo "$DASH" | has 'Leaking pipe'),$(echo "$DASH" | has 'Air conditioner')"
 ck "Photo without login" 403 "$(code "$U/photo.php?id=$B")"
 PU=$(curl -s -b $T/c -o /dev/null -w '%{redirect_url}' "$U/photo.php?id=$B")
 ck "Pre-signed photo URL" 200 "$(code "$PU")"
 ck "Pre-signed URL lifetime (s)" 300 "$(echo "$PU" | grep -oE 'X-Amz-Expires=[0-9]+' | cut -d= -f2)"
 ck "Same photo unsigned" 403 "$(code "${PU%%\?*}")"
 ck "Port 3306 closed" closed "$(timeout 5 bash -c "</dev/tcp/$PUBLIC_IP/3306" 2>/dev/null && echo open || echo closed)"
-ck "Open inbound ports in SG" "22 80" "$(aws ec2 describe-security-groups --group-ids $SG --query 'SecurityGroups[0].IpPermissions[].FromPort' --output text | tr '\t' '\n' | sort -n | xargs)"
+ck "Open inbound ports in SG" "22 443" "$(aws ec2 describe-security-groups --group-ids $SG --query 'SecurityGroups[0].IpPermissions[].FromPort' --output text | tr '\t' '\n' | sort -n | xargs)"
 ck "Port 22 not open to everyone" 0 "$(aws ec2 describe-security-groups --group-ids $SG --query 'length(SecurityGroups[0].IpPermissions[?FromPort==`22`].IpRanges[]|[?CidrIp==`0.0.0.0/0`])' --output text)"
 ck "S3 versioning" Enabled "$(aws s3api get-bucket-versioning --bucket $BUCKET --query Status --output text)"
 ck "S3 encryption" AES256 "$(aws s3api get-bucket-encryption --bucket $BUCKET --query 'ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault.SSEAlgorithm' --output text)"
 ck "S3 public access blocked (4 of 4)" 4 "$(aws s3api get-public-access-block --bucket $BUCKET --output text --query 'PublicAccessBlockConfiguration' | grep -o True | wc -l)"
 ck "S3 over plain HTTP denied" 403 "$(code "${PU/https:/http:}")"
+# --- AI agent and MCP bonus ---
+ck "Valid TLS certificate for $D" 0 "$(curl -s -o /dev/null -w '%{ssl_verify_result}' $U/)"
+ck "Port 80 closed" closed "$(timeout 5 bash -c "</dev/tcp/$PUBLIC_IP/80" 2>/dev/null && echo open || echo closed)"
+MI='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"acceptance","version":"1"}}}'
+mcp(){ curl -s -m 20 -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H 'Mcp-Protocol-Version: 2025-06-18' "$@" $U/mcp; }
+ck "MCP without token" 401 "$(mcp -o /dev/null -w '%{http_code}' -d "$MI")"
+ck "MCP with wrong token" 401 "$(mcp -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $(printf %064d 7)" -d "$MI")"
+ck "Internal API not public" 404 "$(code $U/api.php?action=whoami)"
+TT=$(rem 'cd ~/somrs && DOCKER="sudo docker" scripts/token.sh create acceptance-test readonly | tail -1')
+[[ "$TT" =~ ^[a-f0-9]{64}$ ]] || TT=$(printf %064d 9)   # creation failed: the token checks below then fail visibly
+ck "MCP initialize with token" 200 "$(mcp -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TT" -d "$MI")"
+ck "MCP lists the 4 tools" "create_report get_report search_reports update_report_status" "$(mcp -H "Authorization: Bearer $TT" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | grep -oE '"name": ?"[a-z_]+"' | cut -d'"' -f4 | sort | xargs)"
+ck "Read-only token cannot change status" true "$(mcp -H "Authorization: Bearer $TT" -d "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"update_report_status\",\"arguments\":{\"report_id\":$B,\"status\":\"Resolved\"}}}" | grep -oE '"isError": ?true' | grep -oE 'true')"
+rem 'cd ~/somrs && DOCKER="sudo docker" scripts/token.sh revoke acceptance-test' >/dev/null
+ck "Revoked token rejected" 401 "$(mcp -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TT" -d "$MI")"
+ck "No LLM key in web container" 0 "$(rem 'docker exec somrs-web printenv | grep -c "^LLM_API_KEY="')"
 ck "Private subnet has no internet route" 0 "$(aws ec2 describe-route-tables --route-table-ids $PRIVRT --query 'length(RouteTables[0].Routes[?DestinationCidrBlock==`0.0.0.0/0`])' --output text)"
 ck "MySQL data is on the EBS volume" /data "$(rem 'df --output=target "$(docker inspect -f "{{range .Mounts}}{{if eq .Destination \"/var/lib/mysql\"}}{{.Source}}{{end}}{{end}}" somrs-db)" | tail -1')"
 ck "No AWS keys in web container" 0 "$(rem 'docker exec somrs-web printenv | grep -cE "^AWS_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)=.+"')"

@@ -1,5 +1,9 @@
 # SOMRS: تشغيل اللاب وقفله
 
+> **تحديث 18 ديسمبر 2026 (بعد البونص):** الملف ده بيوصف المشروع الأساسي وقت تسليمه. بعد بونص AI Agent و MCP اتغيّر: الموقع بقى على **HTTPS** على `https://somrs-aiu.duckdns.org` (Caddy وشهادة Let's Encrypt)، و**port 80 اتقفل** والمفتوح بقى **443 و22 بس**، والـ containers بقوا **5** (caddy وweb وdb وmcp وagent)، والاختبارات بقت **45 من 45**. الشرح الأحدث للعرض والمناقشة في `docs/SOMRS_Demo_Guide_AR.pdf`، وتفاصيل البونص في `README.md`.
+
+> قبل أي عرض شغّل `scripts/demo_check.sh` بعد `scripts/lab_start.sh`: بيعمل 21 فحص من غير ما يغيّر حاجة.
+
 شرح المشروع وأسئلة المناقشة في `PROJECT_EXPLAINED.md`.
 
 ## الملخص
@@ -92,7 +96,7 @@ docker ps
 الموقع والداتابيز سليمين؟ لازم يطلع `ok`:
 
 ```bash
-curl localhost/health.php
+curl -s --resolve somrs-aiu.duckdns.org:443:127.0.0.1 https://somrs-aiu.duckdns.org/health.php
 ```
 
 تشوف البلاغات:
@@ -146,7 +150,7 @@ aws ec2 describe-instances --region us-east-1 --instance-ids i-078a652a149c36fe8
 | `credentials missing or expired` | انسخ الـ credentials تاني (خطوة 2) |
 | `site did not answer` | استنى دقيقة وشغّل `lab_start.sh` تاني |
 | `instance is missing` أو `terminated` | السيرفر اتمسح ولازم يتبني من جديد |
-| المتصفح مش بيفتح | اكتب `http://` مش `https://` |
+| المتصفح مش بيفتح | افتح `https://somrs-aiu.duckdns.org`، لأن `http://IP` اتقفل بعد البونص. وشغّل `scripts/demo_check.sh` |
 
 ---
 

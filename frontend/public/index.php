@@ -5,10 +5,7 @@ $errors = []; $newId = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? ''); $desc = trim($_POST['description'] ?? '');
     $loc = trim($_POST['location'] ?? ''); $cat = $_POST['category'] ?? '';
-    if ($title === '' || mb_strlen($title) > 150) $errors[] = 'Title is required (max 150 chars).';
-    if ($desc === '') $errors[] = 'Description is required.';
-    if ($loc === '' || mb_strlen($loc) > 150) $errors[] = 'Location is required (max 150 chars).';
-    if (!in_array($cat, CATEGORIES, true)) $errors[] = 'Invalid category.';
+    $errors = validate_report_fields($title, $desc, $loc, $cat);
     $photo = null;
     if (!empty($_FILES['photo']['name'])) {
         $f = $_FILES['photo'];
@@ -27,14 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             catch (Throwable $t) { error_log('photo store failed: ' . $t->getMessage()); $errors[] = 'Could not save the photo, please try again.'; $photo = null; }
         }
     }
-    if (!$errors) {
-        $pdo = db(); $pdo->beginTransaction();
-        $pdo->prepare('INSERT INTO reports (title,description,location,category,photo_file) VALUES (?,?,?,?,?)')
-            ->execute([$title,$desc,$loc,$cat,$photo]);
-        $newId = (int)$pdo->lastInsertId();
-        $pdo->prepare('INSERT INTO status_history (report_id,status) VALUES (?,?)')->execute([$newId,'Pending']);
-        $pdo->commit();
-    }
+    if (!$errors) $newId = insert_report($title, $desc, $loc, $cat, $photo);
 }
 header_html('Submit report');
 if ($newId): ?>

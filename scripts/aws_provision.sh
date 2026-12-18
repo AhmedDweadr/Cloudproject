@@ -33,10 +33,10 @@ VPCE=$(aws ec2 create-vpc-endpoint --vpc-id $VPC --service-name com.amazonaws.us
   --route-table-ids $PUBRT $PRIVRT --tag-specifications "$(tag vpc-endpoint somrs-s3-endpoint)" --query VpcEndpoint.VpcEndpointId --output text)
 
 echo "== Security group"
-SG=$(aws ec2 create-security-group --group-name somrs-web-sg --description "SOMRS web: 80 public, 22 team only" --vpc-id $VPC \
+SG=$(aws ec2 create-security-group --group-name somrs-web-sg --description "SOMRS web: 443 public, 22 team only" --vpc-id $VPC \
   --tag-specifications "$(tag security-group somrs-web-sg)" --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id $SG --ip-permissions \
-  "IpProtocol=tcp,FromPort=80,ToPort=80,IpRanges=[{CidrIp=0.0.0.0/0,Description=HTTP}]" \
+  "IpProtocol=tcp,FromPort=443,ToPort=443,IpRanges=[{CidrIp=0.0.0.0/0,Description=HTTPS}]" \
   "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$SSH_CIDR,Description=SSH-team}]" >/dev/null
 
 echo "== S3 bucket $BUCKET"

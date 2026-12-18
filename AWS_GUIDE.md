@@ -1,5 +1,9 @@
 # SOMRS – خطة النشر على AWS Learner Lab
 
+> **تحديث 18 ديسمبر 2026 (بعد البونص):** الملف ده بيوصف المشروع الأساسي وقت تسليمه. بعد بونص AI Agent و MCP اتغيّر: الموقع بقى على **HTTPS** على `https://somrs-aiu.duckdns.org` (Caddy وشهادة Let's Encrypt)، و**port 80 اتقفل** والمفتوح بقى **443 و22 بس**، والـ containers بقوا **5** (caddy وweb وdb وmcp وagent)، والاختبارات بقت **45 من 45**. الشرح الأحدث للعرض والمناقشة في `docs/SOMRS_Demo_Guide_AR.pdf`، وتفاصيل البونص في `README.md`.
+
+> الخطوات اليدوية هنا بتاعة المشروع الأساسي. النشر الحالي بالسكريبتات (`aws_provision.sh` ثم `deploy.sh` ثم `enable_https.sh`) بيفتح **HTTPS 443** بدل HTTP 80.
+
 Region: **us-east-1 (N. Virginia)** | المنصة: **AWS Academy Learner Lab**
 الهدف: EC2 واحد بيشغّل الـ containers (web + db)، الداتابيس على EBS منفصل، والصور على S3 خاص.
 
@@ -109,7 +113,7 @@ rsync -avz --exclude .env --exclude data/ --exclude .git \
 ## 6. التشغيل
 ```bash
 cd ~/somrs
-cp .env.prod.example .env && nano .env
+cp .env.example .env && nano .env   # then apply the "On the EC2 server" notes at the end
 #   غيّر: MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, STAFF_PASSWORD, S3_BUCKET
 docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 docker compose ps                      # الاتنين healthy (استنى دقيقة أول مرة)

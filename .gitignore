@@ -3,3 +3,5 @@ data/
 backups/
 
 *.pem
+
+scripts/duckdns.env

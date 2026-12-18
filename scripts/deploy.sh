@@ -19,12 +19,18 @@ H=ec2-user@$PUBLIC_IP
 # A new instance needs a minute before SSH answers.
 for i in $(seq 1 20); do ssh "${O[@]}" "$H" true 2>/dev/null && break; [ "$i" = 20 ] && { echo "ERROR: cannot SSH to $PUBLIC_IP"; exit 1; }; sleep 6; done
 ssh "${O[@]}" "$H" 'command -v rsync >/dev/null || sudo dnf install -y -q rsync'
-rsync -az --exclude .env --exclude .git --exclude backups/ --exclude data/ --exclude docs/ --exclude '*.pem' -e "ssh ${O[*]}" ./ "$H:somrs/"
-ssh "${O[@]}" "$H" "rm -f ~/somrs/docker-compose.yml ~/somrs/docker-compose.prod.yml; ~/somrs/scripts/server_setup.sh '$BUCKET'"
+rsync -az --exclude .env --exclude .git --exclude backups/ --exclude data/ --exclude docs/ --exclude scripts/duckdns.env --exclude '*.pem' -e "ssh ${O[*]}" ./ "$H:somrs/"
+DOMAIN=""
+[ -f scripts/duckdns.env ] && { DOMAIN=$(scripts/dns_update.sh "$PUBLIC_IP"); echo "DNS: $DOMAIN -> $PUBLIC_IP"; }
+ssh "${O[@]}" "$H" "rm -f ~/somrs/docker-compose.yml ~/somrs/docker-compose.prod.yml; ~/somrs/scripts/server_setup.sh '$BUCKET' '$DOMAIN'"
 
 if [ -n "$BK" ]; then
   echo "== Restoring $BK"
   ssh "${O[@]}" "$H" "sudo docker exec -i somrs-db sh -c 'mysql -uroot -p\"\$MYSQL_ROOT_PASSWORD\" somrs' 2>/dev/null" < "$BK/somrs.sql"
   aws s3 sync "$BK/reports" "s3://$BUCKET/reports" --only-show-errors
+  # An old backup may predate the bonus schema, and its api_tokens table brings back tokens that were
+  # revoked after it was taken. Revoke them all; server_setup.sh then creates new agent tokens.
+  # Tokens given to Claude or Codex must be created again with scripts/token.sh.
+  ssh "${O[@]}" "$H" "cd ~/somrs && DOCKER='sudo docker' scripts/migrate.sh && DOCKER='sudo docker' scripts/token.sh revoke-all && sed -i '/^AGENT_\(READONLY\|STAFF\)_TOKEN=/d' .env && scripts/server_setup.sh '$BUCKET' '$DOMAIN'"
 fi
-echo "READY: http://$PUBLIC_IP"
+if [ -n "$DOMAIN" ]; then echo "READY: https://$DOMAIN   MCP: https://$DOMAIN/mcp"; else echo "READY: http://$PUBLIC_IP (no scripts/duckdns.env: works only while port 80 is open; scripts/enable_https.sh closes it)"; fi

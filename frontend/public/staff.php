@@ -14,9 +14,7 @@ if (empty($_SESSION['staff'])) {
 <?php footer_html(); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['report_id'], $_POST['status']) && in_array($_POST['status'], STATUSES, true)) {
-    $rid = (int)$_POST['report_id'];
-    db()->prepare('UPDATE reports SET status=? WHERE id=?')->execute([$_POST['status'], $rid]);
-    db()->prepare('INSERT INTO status_history (report_id,status) VALUES (?,?)')->execute([$rid, $_POST['status']]);
+    set_report_status((int)$_POST['report_id'], $_POST['status']);
     header('Location: staff.php?' . http_build_query(array_filter(['fs'=>$_POST['fs']??'','fc'=>$_POST['fc']??'']))); exit;
 }
 $fs = $_GET['fs'] ?? ''; $fc = $_GET['fc'] ?? '';
@@ -25,7 +23,7 @@ if (in_array($fs, STATUSES, true)) { $sql .= ' AND status=?'; $p[] = $fs; }
 if (in_array($fc, CATEGORIES, true)) { $sql .= ' AND category=?'; $p[] = $fc; }
 $st = db()->prepare($sql . ' ORDER BY id DESC'); $st->execute($p); $rows = $st->fetchAll();
 header_html('Staff dashboard'); ?>
-<h1>Staff dashboard <a class="muted small" href="?logout=1">logout</a></h1>
+<h1>Staff dashboard <a class="muted small" href="assistant.php">AI assistant</a> <a class="muted small" href="?logout=1">logout</a></h1>
 <form method="get" class="card inline">
 <select name="fs"><option value="">All statuses</option><?php foreach (STATUSES as $s): ?><option <?= $fs===$s?'selected':'' ?>><?= e($s) ?></option><?php endforeach; ?></select>
 <select name="fc"><option value="">All categories</option><?php foreach (CATEGORIES as $c): ?><option <?= $fc===$c?'selected':'' ?>><?= e($c) ?></option><?php endforeach; ?></select>
