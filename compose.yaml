@@ -53,7 +53,7 @@ services:
 
   # --- AI agent and MCP bonus ---
   mcp:
-    build: ./mcp_server
+    build: ./bonus_mcp/mcp_server
     image: somrs-mcp
     container_name: somrs-mcp
     restart: unless-stopped
@@ -68,7 +68,7 @@ services:
         ipv4_address: 172.20.0.12
 
   agent:
-    build: ./agent
+    build: ./bonus_mcp/agent
     image: somrs-agent
     container_name: somrs-agent
     restart: unless-stopped

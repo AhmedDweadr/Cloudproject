@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" font-family="DejaVu Sans, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e79"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b08900"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a3d9a"/></marker>
+  </defs>
+  <rect width="1000" height="520" fill="#fff"/>
+  <text x="20" y="30" font-weight="bold" fill="#333">MCP clients</text>
+  <rect x="20" y="45" width="150" height="50" rx="6" fill="#eef3f8" stroke="#1f4e79"/>
+  <text x="95" y="66" text-anchor="middle" font-weight="bold">Staff browser</text>
+  <text x="95" y="83" text-anchor="middle" font-size="10">login + CSRF</text>
+  <rect x="20" y="115" width="150" height="50" rx="6" fill="#fbf1ea" stroke="#b5651d"/>
+  <text x="95" y="136" text-anchor="middle" font-weight="bold">Claude</text>
+  <text x="95" y="153" text-anchor="middle" font-size="10">custom connector</text>
+  <rect x="20" y="185" width="150" height="50" rx="6" fill="#eef7ee" stroke="#2e7d32"/>
+  <text x="95" y="206" text-anchor="middle" font-weight="bold">Codex</text>
+  <text x="95" y="223" text-anchor="middle" font-size="10">config.toml</text>
+  <text x="95" y="258" text-anchor="middle" font-size="10" fill="#555">HTTPS + Bearer token</text>
+
+  <rect x="205" y="15" width="610" height="490" rx="10" fill="none" stroke="#8a96a5" stroke-dasharray="6 4"/>
+  <text x="220" y="35" font-weight="bold" fill="#555">AWS us-east-1 · EC2 t3.small · security group: 443 + 22 (team IP)</text>
+  <rect x="220" y="45" width="580" height="445" rx="8" fill="#f7f9fc" stroke="#1f4e79"/>
+  <text x="235" y="65" font-weight="bold" fill="#1f4e79">Docker Compose · network 172.20.0.0/24</text>
+
+  <rect x="240" y="100" width="140" height="80" rx="6" fill="#eef3f8" stroke="#1f4e79"/>
+  <text x="310" y="122" text-anchor="middle" font-weight="bold">caddy</text>
+  <text x="310" y="139" text-anchor="middle" font-size="10">HTTPS :443</text>
+  <text x="310" y="153" text-anchor="middle" font-size="10">Let's Encrypt</text>
+  <text x="310" y="167" text-anchor="middle" font-size="10">/api.php → 404</text>
+
+  <rect x="450" y="80" width="170" height="70" rx="6" fill="#eef3f8" stroke="#1f4e79"/>
+  <text x="535" y="102" text-anchor="middle" font-weight="bold">web (core)</text>
+  <text x="535" y="118" text-anchor="middle" font-size="10">PHP pages + api.php</text>
+  <text x="535" y="133" text-anchor="middle" font-size="10">token → role, per record</text>
+
+  <rect x="450" y="215" width="170" height="70" rx="6" fill="#fff8e1" stroke="#b08900"/>
+  <text x="535" y="237" text-anchor="middle" font-weight="bold">mcp (bonus)</text>
+  <text x="535" y="253" text-anchor="middle" font-size="10">4 tools · /mcp</text>
+  <text x="535" y="268" text-anchor="middle" font-size="10">401 without a valid token</text>
+
+  <rect x="450" y="350" width="170" height="70" rx="6" fill="#f3eefa" stroke="#6a3d9a"/>
+  <text x="535" y="372" text-anchor="middle" font-weight="bold">agent (bonus)</text>
+  <text x="535" y="388" text-anchor="middle" font-size="10">LLM tool loop</text>
+  <text x="535" y="403" text-anchor="middle" font-size="10">no port, no Caddy route</text>
+
+  <rect x="670" y="80" width="115" height="70" rx="6" fill="#eef3f8" stroke="#1f4e79"/>
+  <text x="727" y="102" text-anchor="middle" font-weight="bold">db (core)</text>
+  <text x="727" y="118" text-anchor="middle" font-size="10">MySQL 8</text>
+  <text x="727" y="133" text-anchor="middle" font-size="10">api_tokens (hash)</text>
+  <rect x="670" y="180" width="115" height="45" rx="6" fill="#fff" stroke="#555"/>
+  <text x="727" y="200" text-anchor="middle" font-weight="bold">EBS /data</text>
+  <text x="727" y="215" text-anchor="middle" font-size="10">MySQL files</text>
+  <line x1="727" y1="150" x2="727" y2="178" stroke="#555" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+  <line x1="380" y1="125" x2="448" y2="115" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="410" y="110" font-size="10" fill="#1f4e79">/</text>
+  <path d="M380,160 L415,160 L415,250 L448,250" fill="none" stroke="#b08900" stroke-width="1.6" marker-end="url(#o)"/>
+  <text x="385" y="240" font-size="10" fill="#b08900">/mcp</text>
+  <line x1="620" y1="115" x2="668" y2="115" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="535" y1="215" x2="535" y2="152" stroke="#b08900" stroke-width="1.6" marker-end="url(#o)"/>
+  <text x="545" y="190" font-size="9.5" fill="#b08900">caller's own token</text>
+  <line x1="535" y1="350" x2="535" y2="287" stroke="#6a3d9a" stroke-width="1.6" marker-end="url(#p)"/>
+  <text x="545" y="325" font-size="9.5" fill="#6a3d9a">MCP, agent token</text>
+  <path d="M620,135 L660,135 L660,385 L622,385" fill="none" stroke="#6a3d9a" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#p)"/>
+  <text x="664" y="300" font-size="9.5" fill="#6a3d9a">web → agent</text>
+  <text x="664" y="313" font-size="9.5" fill="#6a3d9a">shared secret</text>
+
+  <rect x="845" y="350" width="140" height="70" rx="6" fill="#f3eefa" stroke="#6a3d9a"/>
+  <text x="915" y="372" text-anchor="middle" font-weight="bold">LLM provider</text>
+  <text x="915" y="388" text-anchor="middle" font-size="10">Gemini, OpenAI-</text>
+  <text x="915" y="402" text-anchor="middle" font-size="10">compatible API</text>
+  <line x1="620" y1="405" x2="843" y2="395" stroke="#6a3d9a" stroke-width="1.6" marker-end="url(#p)"/>
+  <text x="740" y="420" font-size="10" fill="#6a3d9a">HTTPS</text>
+
+  <path d="M170,70 L200,70 L200,130 L238,130" fill="none" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M170,140 L200,140" fill="none" stroke="#b5651d" stroke-width="1.6"/>
+  <path d="M170,210 L200,210 L200,140" fill="none" stroke="#2e7d32" stroke-width="1.6"/>
+
+  <rect x="240" y="440" width="545" height="38" rx="5" fill="#fff" stroke="#8a96a5"/>
+  <text x="512" y="463" text-anchor="middle" font-size="10.5">Authorization lives in one place (api.php). The MCP server and the agent never touch the database.</text>
+</svg>
